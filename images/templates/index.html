@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Story to Image Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- 🌙 Dark Mode Toggle -->
+    <button class="toggle-btn" onclick="toggleDarkMode()">🌙</button>
+
+    <div class="container">
+        <h1>🎨 Story to Image Generator</h1>
+
+        <form method="POST" onsubmit="showLoader()">
+            <!-- ✅ FIXED TEXTAREA -->
+            <textarea name="story" placeholder="Write your story here..." required>{{ story or '' }}</textarea>
+
+            <select name="style">
+                <option value="realistic">Realistic</option>
+                <option value="anime">Anime</option>
+                <option value="cartoon">Cartoon</option>
+                <option value="cyberpunk">Cyberpunk</option>
+            </select>
+
+            <button type="submit">Generate Images</button>
+        </form>
+
+        <!-- ⏳ Loader -->
+        <div id="loader" class="loader hidden"></div>
+
+        <!-- 🖼️ Image Grid -->
+        <div class="grid">
+            {% if images and scenes %}
+                {% for i in range(images|length) %}
+                    <div class="card">
+                        <img src="data:image/png;base64,{{ images[i] }}" id="img{{ i }}">
+
+                        <p><strong>Scene {{ i + 1 }}</strong><br>{{ scenes[i] }}</p>
+
+                        <!-- 📥 Download -->
+                        <button onclick="downloadImage('img{{ i }}', 'scene{{ i+1 }}.png')">
+                            ⬇ Download
+                        </button>
+
+                        <!-- 📤 Share -->
+                        <button onclick="shareImage('img{{ i }}')">
+                            📤 Share
+                        </button>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-text">⚡ No images generated yet</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ✅ JAVASCRIPT -->
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle("light-mode");
+        }
+
+        function showLoader() {
+            document.getElementById("loader").classList.remove("hidden");
+        }
+
+        function downloadImage(imageId, filename) {
+            const img = document.getElementById(imageId);
+            const link = document.createElement("a");
+            link.href = img.src;
+            link.download = filename;
+            link.click();
+        }
+
+        async function shareImage(imageId) {
+            const img = document.getElementById(imageId);
+
+            try {
+                const response = await fetch(img.src);
+                const blob = await response.blob();
+
+                const file = new File([blob], "image.png", { type: blob.type });
+
+                if (navigator.share && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: "AI Generated Image",
+                        text: "Check out this image I created!"
+                    });
+                } else {
+                    alert("Sharing not supported. Please download instead.");
+                }
+            } catch (err) {
+                console.error("Share failed:", err);
+            }
+        }
+    </script>
+
+</body>
+</html>
