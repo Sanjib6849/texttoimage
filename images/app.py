@@ -11,7 +11,7 @@ app = Flask(__name__)
 
 HF_API_KEY = os.getenv("HF_API_KEY")
 
-API_URL = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
+API_URL = "api_key"
 
 headers = {
     "Authorization": f"Bearer {HF_API_KEY}"
